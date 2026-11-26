@@ -14,3 +14,6 @@ Thumbs.db
 # scratch
 /tmp/
 *.log
+node_modules/
+*.tgz
+.env

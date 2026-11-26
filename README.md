@@ -1,141 +1,104 @@
 # tabsnap
 
-[![npm version](https://img.shields.io/npm/v/@v0idd0/tabsnap.svg?color=A0573A)](https://www.npmjs.com/package/@v0idd0/tabsnap)
-[![npm downloads](https://img.shields.io/npm/dw/@v0idd0/tabsnap.svg?color=1F1A14)](https://www.npmjs.com/package/@v0idd0/tabsnap)
-[![License: MIT](https://img.shields.io/badge/license-MIT-A0573A.svg)](LICENSE)
-[![Manifest V3](https://img.shields.io/badge/manifest-v3-1F1A14)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![Built by vøiddo](https://img.shields.io/badge/built%20by-v%C3%B8iddo-1F1A14)](https://voiddo.com/)
+Format a browser tab list as markdown, plain text, JSON or a readme. Use it to turn a JSON list of tabs into something you can paste into an issue, a chat or a project readme.
 
-> Capture every open tab as a browser-session export: plain text, markdown, JSON, or a readme file.
-> One click in the browser. One pipe in the terminal.
-> MIT licensed, zero telemetry. Optional tracking-param stripping for cleaner exports.
+[![npm](https://img.shields.io/npm/v/@v0idd0/tabsnap?color=00f6d0&labelColor=050914)](https://www.npmjs.com/package/@v0idd0/tabsnap)
+[![test](https://github.com/voidd0/tabsnap/actions/workflows/test.yml/badge.svg)](https://github.com/voidd0/tabsnap/actions/workflows/test.yml)
+[![license](https://img.shields.io/badge/license-MIT-00f6d0?labelColor=050914)](LICENSE)
 
-[Browser-extension landing](https://extensions.voiddo.com/tabsnap/) ·
-[CLI landing](https://tools.voiddo.com/tabsnap/) ·
-[npm](https://www.npmjs.com/package/@v0idd0/tabsnap) ·
-[Privacy](https://extensions.voiddo.com/tabsnap/privacy/) ·
-[Compare](https://extensions.voiddo.com/compare/tab-saver/)
+## Install
 
-If you think in tab backups, session exports, or a OneTab / Session Buddy alternative that still gives you a clean text artifact, tabsnap is the text-first path.
-
----
-
-## Two faces, one engine
-
-The same `snapshot.js` formatters drive both the **browser extension** popup
-and the **`@v0idd0/tabsnap` CLI** on npm. Output bytes are identical for the
-same inputs.
-
-### As a browser extension
-
-Click the toolbar icon → tabsnap reads the title and URL of every tab you have
-open and renders them in the popup as one of four formats:
-
-- **markdown**: nested list grouped by window, hostnames as section headers
-- **plain**: one tab per line, title + URL
-- **json**: structured array, ready to feed into another tool
-- **readme.md**: full markdown document with a domain-summary table at the top
-
-Hit **copy** or **download** and you're done.
-
-### As a CLI
-
-```sh
-npm i -g @v0idd0/tabsnap
-
-# pipe any tabs-shaped JSON in, get a snapshot out
-cat tabs.json | tabsnap                    # markdown (default)
-cat tabs.json | tabsnap --format=readme    # readme.md
-cat tabs.json | tabsnap -f json --no-group # flat structured array
-cat tabs.json | tabsnap --strip-tracking    # clean tracking params first
-
-# from file
-tabsnap --file=tabs.json -f plain
-
-# include pinned + incognito tabs (skipped by default)
-tabsnap --include-pinned --include-incognito < tabs.json
-
-# strip common marketing params from exported URLs
-tabsnap --strip-tracking -f readme < tabs.json
-
-# pipe to clipboard (macOS) or any tool
-tabsnap --format=readme < tabs.json | pbcopy
+```bash
+npm install -g @v0idd0/tabsnap
 ```
 
-Accepted input shapes (the CLI auto-detects):
+Or run it once without installing: `npx @v0idd0/tabsnap --help`. Needs Node.js 18 or newer. No dependencies.
 
-```jsonc
-// 1) bare array
-[ {"title":"…","url":"…","windowId":1,"pinned":false}, … ]
+## Example
 
-// 2) {tabs:[…]} wrapper
-{ "tabs": [ … ] }
+A tab list in JSON, as the extension exports it or as you write it. `tabs.json`:
 
-// 3) {windows:[{tabs:[…]}]} wrapper, also matches the JSON tabsnap exports
-{ "windows": [ {"window_index":1, "tabs":[…]}, … ] }
+```json
+[
+  {"title": "Example Domain", "url": "https://example.com/?utm_source=newsletter&id=7", "windowId": 1},
+  {"title": "Node.js", "url": "https://nodejs.org/en/", "windowId": 1},
+  {"title": "MDN Web Docs", "url": "https://developer.mozilla.org/", "windowId": 2, "pinned": true},
+  {"title": "Wikipedia", "url": "https://en.wikipedia.org/?fbclid=abc", "windowId": 2}
+]
 ```
 
-### As a library
+Pinned tabs are skipped by default, and `--strip-tracking` removes parameters such as `utm_source` and `fbclid`. Output from real runs on 2026-11-26:
 
-```js
-const { formatTabs, filterTabs, groupTabsByWindow, countByDomain } = require('@v0idd0/tabsnap');
+```console
+$ tabsnap --file=tabs.json --strip-tracking
+# tab snapshot · 3 tabs
+_2026-11-26 12:23:08 UTC_
 
-const out = formatTabs(myTabs, 'markdown', {
-  groupByWindow: true,
-  includePinned: false,
-  includeIncognito: false,
-});
+## window 1 (2)
+- [Example Domain](https://example.com/?id=7)
+- [Node.js](https://nodejs.org/en/)
+
+## window 2 (1)
+- [Wikipedia](https://en.wikipedia.org/)
 ```
 
-Pure functions, zero deps, works in any JS runtime that has `URL` + `Date`.
+Plain text, one flat list, tracking parameters kept:
 
-## Privacy
+```console
+$ tabsnap -f plain --file=tabs.json --no-group
+Example Domain
+  https://example.com/?utm_source=newsletter&id=7
 
-tabsnap reads only `chrome.tabs` metadata (title, URL, windowId, pinned,
-incognito) and only when you click the toolbar icon. **No backend. No
-analytics. No telemetry.** Your tabs never leave your machine.
+Node.js
+  https://nodejs.org/en/
 
-Permissions:
-
-- `tabs`: list open tabs
-- `downloads`: save the snapshot to a file (only on user click)
-- `storage`: remember your popup preferences across sessions
-
-No host permissions. No `activeTab`. No content scripts.
-
-The CLI is a Node.js process: it cannot reach the browser. It only formats
-JSON you hand it.
-
-## Repo layout
-
-    chrome/      Manifest V3 source for Chrome / Edge / Brave
-    firefox/     Manifest V3 source with browser_specific_settings.gecko
-    edge/        Manifest V3 source (mirrors chrome/)
-    src/         CLI / library source: published to npm as @v0idd0/tabsnap
-    bin/         CLI entry point
-    test.js      40 smoke tests for the lib + CLI
-    dist/        Pre-built ZIPs ready for store submission
-    shared/      Files copied into each platform tree at build time
-
-## Build
-
-The platform directories are already self-contained, load any of
-`chrome/`, `firefox/`, or `edge/` as an unpacked extension in the matching
-browser. The pre-built ZIPs in `dist/` are produced by zipping each platform
-directory.
-
-The npm package ships only `src/`, `bin/`, `README.md`, and `LICENSE` (whitelisted
-via the `files` field in `package.json`).
-
-```sh
-node test.js     # run all 40 tests
-npm publish --access public
+Wikipedia
+  https://en.wikipedia.org/?fbclid=abc
 ```
+
+## Usage
+
+```text
+tabsnap: format a tab list as markdown, plain text, json or readme
+
+usage:
+  tabsnap [options]                   # reads JSON from stdin
+  tabsnap --file=tabs.json            # reads from file
+  cat tabs.json | tabsnap -f readme
+
+options:
+  -f, --format=<fmt>      one of: markdown, plain, json, readme    (default: markdown)
+  -i, --file=<path>       read JSON tab list from file instead of stdin
+      --no-group          do not group by window (single flat list)
+      --include-pinned    include pinned tabs (default: skip)
+      --include-incognito include incognito-window tabs (default: skip)
+      --strip-tracking    remove common tracking params from exported urls
+  -h, --help              this help
+  -v, --version           print version
+
+input shapes accepted:
+  [{"title":"...","url":"...","windowId":1,"pinned":false}, ...]
+  {"tabs": [...]}
+  {"windows": [{"tabs":[...]}, ...]}
+  also: { "snapshot_at": "...", "windows": [...] } from a previous tabsnap export
+
+examples:
+  tabsnap < tabs.json
+  tabsnap --file=tabs.json --format=json --no-group
+  curl -s api.example.com/tabs | tabsnap -f readme > snapshot.md
+
+Docs and issues: https://github.com/voidd0/tabsnap
+```
+
+## Browser extension
+
+This repository is also the source of the tabsnap browser extension. The folders `chrome/`, `edge/` and `firefox/` each hold one build (manifest, popup and icons); they are not part of the npm package. The extension captures the open tabs of your browser and formats them with the same code as this command line tool. The Firefox build is listed on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tabsnap-capture-in-1-click/).
 
 ## License
 
-MIT: see `LICENSE`.
+MIT, see [LICENSE](LICENSE).
 
 ---
 
-Maintained by v0idd0.
+Made by [vøiddo](https://voiddo.com/?src=gh). More command line tools: [voiddo.com/packages](https://voiddo.com/packages/?src=gh).
+We also run data scrapers for job boards, shops and ad libraries: [voiddo.com/scrapers](https://voiddo.com/scrapers/?src=gh).

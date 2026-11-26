@@ -1,4 +1,3 @@
-/* @v0idd0/tabsnap smoke tests — run with `node test.js`. */
 
 'use strict';
 

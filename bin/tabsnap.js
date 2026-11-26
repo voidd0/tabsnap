@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* @v0idd0/tabsnap CLI — read a tab list (JSON), print formatted snapshot.
+/* Reads a tab list (JSON) and prints a formatted snapshot.
    Input shapes accepted:
      - array of tab objects: [{title,url,windowId?,pinned?,incognito?}, ...]
      - object with .tabs:    {tabs: [...]}
@@ -12,7 +12,7 @@
 const fs = require('fs');
 const { formatTabs, FORMATS } = require('../src/index.js');
 
-const HELP = `tabsnap — format a tab list as markdown / plain / json / readme
+const HELP = `tabsnap: format a tab list as markdown, plain text, json or readme
 
 usage:
   tabsnap [options]                   # reads JSON from stdin
@@ -30,7 +30,7 @@ options:
   -v, --version           print version
 
 input shapes accepted:
-  [{"title":"…","url":"…","windowId":1,"pinned":false}, …]
+  [{"title":"...","url":"...","windowId":1,"pinned":false}, ...]
   {"tabs": [...]}
   {"windows": [{"tabs":[...]}, ...]}
   also: { "snapshot_at": "...", "windows": [...] } from a previous tabsnap export
@@ -40,7 +40,7 @@ examples:
   tabsnap --file=tabs.json --format=json --no-group
   curl -s api.example.com/tabs | tabsnap -f readme > snapshot.md
 
-free, MIT, zero telemetry. https://extensions.voiddo.com/tabsnap/
+Docs and issues: https://github.com/voidd0/tabsnap
 `;
 
 function parseArgs(argv) {
@@ -72,7 +72,7 @@ function parseArgs(argv) {
     }
   }
   if (!FORMATS.includes(opts.format)) {
-    process.stderr.write('tabsnap: invalid format "' + opts.format + '" — use one of: ' + FORMATS.join(', ') + '\n');
+    process.stderr.write('tabsnap: invalid format "' + opts.format + '": use one of: ' + FORMATS.join(', ') + '\n');
     process.exit(2);
   }
   return opts;

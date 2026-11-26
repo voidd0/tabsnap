@@ -1,4 +1,4 @@
-/* @v0idd0/tabsnap — pure-function tab-list serializers.
+/* Pure-function tab-list serializers.
    Exports: formatTabs, filterTabs, groupTabsByWindow, hostnameOf, countByDomain
    No DOM. No node-only globals. Works in any JS runtime that has URL + Date. */
 
@@ -119,7 +119,7 @@ function fmtReadme(tabs, opts) {
   const dt = new Date().toISOString().slice(0, 10);
   const head = '# tab graveyard\n\n' +
     '> ' + t.length + ' tab' + (t.length === 1 ? '' : 's') +
-    ' captured ' + dt + ' via [tabsnap](https://extensions.voiddo.com/tabsnap/).\n\n';
+    ' captured ' + dt + ' via tabsnap.\n\n';
   const counts = countByDomain(t);
   let domains = '## by domain\n\n';
   domains += '| domain | count |\n|---|---|\n';

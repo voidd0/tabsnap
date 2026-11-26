@@ -1,7 +1,7 @@
 {
   "name": "@v0idd0/tabsnap",
-  "version": "1.0.5",
-  "description": "Format a browser tab list as markdown, plain text, JSON or a readme. CLI and library with optional tracking parameter stripping. Same formatters as the tabsnap browser extension. No dependencies.",
+  "version": "1.0.6",
+  "description": "Format a browser tab list (JSON) as markdown, plain text, JSON or a readme, with optional removal of tracking parameters from URLs. The same formatters are used by the tabsnap browser extension.",
   "main": "src/index.js",
   "bin": {
     "tabsnap": "./bin/tabsnap.js"
@@ -9,12 +9,6 @@
   "scripts": {
     "test": "node test.js"
   },
-  "files": [
-    "bin/",
-    "src/",
-    "LICENSE",
-    "README.md"
-  ],
   "keywords": [
     "tabs",
     "tab-list",
@@ -22,34 +16,33 @@
     "session-export",
     "markdown",
     "browser-extension",
-    "chrome-tabs",
-    "firefox-tabs",
-    "formatter",
     "tracking-params",
     "utm",
+    "formatter",
     "cli"
   ],
   "author": "vøiddo <support@voiddo.com> (https://voiddo.com)",
   "license": "MIT",
-  "homepage": "https://extensions.voiddo.com/tabsnap/",
+  "homepage": "https://voiddo.com/packages/#tabsnap",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/voidd0/tabsnap.git"
   },
   "bugs": {
-    "url": "https://github.com/voidd0/tabsnap/issues",
-    "email": "support@voiddo.com"
-  },
-  "funding": {
-    "type": "individual",
-    "url": "https://voiddo.com/contact/"
+    "url": "https://github.com/voidd0/tabsnap/issues"
   },
   "publishConfig": {
     "access": "public"
   },
   "engines": {
-    "node": ">=14"
+    "node": ">=18"
   },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "os": [
     "darwin",
     "linux",
